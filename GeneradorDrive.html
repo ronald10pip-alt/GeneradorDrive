@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drive Direct Link Generator PRO</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e293b,#2563eb);
+min-height:100vh;
+padding:25px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+background:rgba(255,255,255,.10);
+backdrop-filter:blur(20px);
+border-radius:25px;
+padding:30px;
+color:white;
+box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+
+h1{
+text-align:center;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+opacity:.85;
+margin-bottom:25px;
+}
+
+.input-group{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+input{
+flex:1;
+padding:15px;
+border:none;
+border-radius:12px;
+font-size:15px;
+outline:none;
+}
+
+button{
+border:none;
+cursor:pointer;
+padding:15px 20px;
+border-radius:12px;
+font-weight:600;
+transition:.3s;
+}
+
+.btn-main{
+background:#22c55e;
+color:white;
+}
+
+.btn-main:hover{
+transform:translateY(-2px);
+}
+
+.btn-reset{
+background:#f59e0b;
+color:white;
+display:none;
+}
+
+.btn-reset:hover{
+transform:translateY(-2px);
+}
+
+.error{
+display:none;
+background:#dc2626;
+padding:15px;
+margin-top:15px;
+border-radius:12px;
+}
+
+.result{
+display:none;
+margin-top:25px;
+}
+
+.info-card{
+background:rgba(255,255,255,.08);
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+}
+
+.links{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:15px;
+}
+
+.link-card{
+background:rgba(255,255,255,.08);
+padding:15px;
+border-radius:15px;
+}
+
+.link-card h4{
+margin-bottom:10px;
+}
+
+.action-btn{
+display:block;
+width:100%;
+margin-top:8px;
+text-align:center;
+text-decoration:none;
+padding:10px;
+border-radius:10px;
+color:white;
+font-weight:600;
+}
+
+.open-btn{
+background:#3b82f6;
+}
+
+.copy-btn{
+background:#22c55e;
+}
+
+.preview-btn{
+background:#8b5cf6;
+}
+
+.preview-container{
+display:none;
+margin-top:25px;
+}
+
+.preview-frame{
+width:100%;
+height:700px;
+border:none;
+border-radius:15px;
+background:white;
+}
+
+.footer{
+margin-top:25px;
+text-align:center;
+opacity:.7;
+font-size:.85rem;
+}
+
+.badge{
+display:inline-block;
+padding:6px 12px;
+background:#22c55e;
+border-radius:30px;
+margin-top:10px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🚀 Drive Direct Link Generator PRO</h1>
+
+<p class="subtitle">
+Detecta automáticamente Google Docs, Sheets, Slides y archivos de Drive.
+</p>
+
+<div class="input-group">
+
+<input
+id="urlInput"
+type="text"
+placeholder="Pega aquí tu enlace de Google Drive">
+
+<button class="btn-main" onclick="analyzeLink()">
+🔍 Analizar
+</button>
+
+<button id="btnNew" class="btn-reset" onclick="newAnalysis()">
+🔄 Nuevo análisis
+</button>
+
+</div>
+
+<div class="error" id="error"></div>
+
+<div class="result" id="result">
+
+<div class="info-card">
+
+<h3 id="detectedType"></h3>
+
+<p id="idInfo"></p>
+
+<div class="badge" id="badge"></div>
+
+</div>
+
+<div class="links" id="linksContainer"></div>
+
+<div class="preview-container" id="previewContainer">
+
+<div class="info-card">
+
+<h3>👁 Vista previa</h3>
+
+<iframe
+id="previewFrame"
+class="preview-frame">
+</iframe>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+Drive Direct Link Generator PRO
+</div>
+
+</div>
+
+<script>
+
+let originalUrl = "";
+
+function extractId(url){
+
+const patterns = [
+/\/file\/d\/([^\/]+)/,
+/\/document\/d\/([^\/]+)/,
+/\/spreadsheets\/d\/([^\/]+)/,
+/\/presentation\/d\/([^\/]+)/,
+/[\?&]id=([^&]+)/
+];
+
+for(let pattern of patterns){
+
+let match = url.match(pattern);
+
+if(match){
+return match[1];
+}
+
+}
+
+return null;
+
+}
+
+function copyLink(link){
+
+navigator.clipboard.writeText(link);
+
+alert("✅ Enlace copiado");
+
+}
+
+function previewFile(url){
+
+document.getElementById("previewContainer").style.display="block";
+
+document.getElementById("previewFrame").src=url;
+
+document
+.getElementById("previewContainer")
+.scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+function createCard(title,link){
+
+return `
+<div class="link-card">
+
+<h4>${title}</h4>
+
+<a
+class="action-btn open-btn"
+href="${link}"
+target="_blank">
+Abrir
+</a>
+
+<button
+class="action-btn copy-btn"
+onclick="copyLink('${link}')">
+📋 Copiar
+</button>
+
+<button
+class="action-btn preview-btn"
+onclick="previewFile('${link}')">
+👁 Vista previa
+</button>
+
+</div>
+`;
+
+}
+
+function analyzeLink(){
+
+const url =
+document.getElementById("urlInput")
+.value.trim();
+
+originalUrl=url;
+
+const error =
+document.getElementById("error");
+
+error.style.display="none";
+
+if(!url){
+
+error.style.display="block";
+error.innerHTML="Ingrese un enlace válido.";
+
+return;
+
+}
+
+const id = extractId(url);
+
+if(!id){
+
+error.style.display="block";
+error.innerHTML="No se detectó un ID válido.";
+
+return;
+
+}
+
+let type="";
+let html="";
+
+if(url.includes("document/d/")){
+
+type="📄 Google Docs";
+
+html += createCard(
+"Exportar PDF",
+`https://docs.google.com/document/d/${id}/export?format=pdf`
+);
+
+html += createCard(
+"Exportar DOCX",
+`https://docs.google.com/document/d/${id}/export?format=docx`
+);
+
+html += createCard(
+"Exportar TXT",
+`https://docs.google.com/document/d/${id}/export?format=txt`
+);
+
+previewFile(url.replace("/edit","/preview"));
+
+}
+
+else if(url.includes("spreadsheets/d/")){
+
+type="📊 Google Sheets";
+
+html += createCard(
+"Exportar XLSX",
+`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`
+);
+
+html += createCard(
+"Exportar PDF",
+`https://docs.google.com/spreadsheets/d/${id}/export?format=pdf`
+);
+
+html += createCard(
+"Exportar CSV",
+`https://docs.google.com/spreadsheets/d/${id}/export?format=csv`
+);
+
+previewFile(url.replace("/edit","/preview"));
+
+}
+
+else if(url.includes("presentation/d/")){
+
+type="📽️ Google Slides";
+
+html += createCard(
+"Exportar PPTX",
+`https://docs.google.com/presentation/d/${id}/export/pptx`
+);
+
+html += createCard(
+"Exportar PDF",
+`https://docs.google.com/presentation/d/${id}/export/pdf`
+);
+
+previewFile(url.replace("/edit","/preview"));
+
+}
+
+else{
+
+type="📁 Archivo Google Drive";
+
+html += createCard(
+"Descarga directa",
+`https://drive.google.com/uc?export=download&id=${id}`
+);
+
+html += createCard(
+"Vista previa",
+`https://drive.google.com/file/d/${id}/preview`
+);
+
+html += createCard(
+"Abrir archivo",
+`https://drive.google.com/open?id=${id}`
+);
+
+previewFile(
+`https://drive.google.com/file/d/${id}/preview`
+);
+
+}
+
+document.getElementById("detectedType")
+.innerHTML=type;
+
+document.getElementById("idInfo")
+.innerHTML="<strong>ID detectado:</strong><br>"+id;
+
+document.getElementById("badge")
+.innerHTML="Conversión disponible";
+
+document.getElementById("linksContainer")
+.innerHTML=html;
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("btnNew")
+.style.display="inline-block";
+
+}
+
+function newAnalysis(){
+
+document.getElementById("urlInput").value="";
+
+document.getElementById("result").style.display="none";
+
+document.getElementById("previewContainer")
+.style.display="none";
+
+document.getElementById("previewFrame")
+.src="";
+
+document.getElementById("linksContainer")
+.innerHTML="";
+
+document.getElementById("btnNew")
+.style.display="none";
+
+document.getElementById("urlInput")
+.focus();
+
+}
+
+document
+.getElementById("urlInput")
+.addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+
+analyzeLink();
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
